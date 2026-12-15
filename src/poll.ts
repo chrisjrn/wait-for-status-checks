@@ -47,6 +47,10 @@ export async function poll(config: Config): Promise<void> {
   if (ignorePattern) {
     core.info(`ignore pattern: ${ignorePattern}`)
   }
+  if (waitUntilPresentPattern) {
+    core.info(`ignore pattern: ${waitUntilPresentPattern}`)
+  }
+
 
   while (elapsedSeconds < timeoutSeconds) {
     try {
