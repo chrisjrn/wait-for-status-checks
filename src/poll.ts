@@ -32,7 +32,7 @@ export async function poll(config: Config): Promise<void> {
     ignoreChecks,
     matchPattern,
     ignorePattern,
-    waitUntilPresentPattern,
+    waitUntilPresentPattern
   } = config
   let elapsedSeconds = 0
 
@@ -50,7 +50,6 @@ export async function poll(config: Config): Promise<void> {
   if (waitUntilPresentPattern) {
     core.info(`ignore pattern: ${waitUntilPresentPattern}`)
   }
-
 
   while (elapsedSeconds < timeoutSeconds) {
     try {
@@ -101,12 +100,13 @@ export async function poll(config: Config): Promise<void> {
       }
 
       if (waitUntilPresentPattern) {
-        core.debug(`Filtering check runs by wait-until-present pattern: ${waitUntilPresentPattern}`)
+        core.debug(
+          `Filtering check runs by wait-until-present pattern: ${waitUntilPresentPattern}`
+        )
         const pattern = new RegExp(waitUntilPresentPattern)
-        let required_runs = check_runs.filter(run => pattern.test(run.name))
-        if (!(required_runs.length)) {
+        if (!check_runs.filter(run => pattern.test(run.name)).length) {
           core.info(`No wait-until-present checks found. Waiting.`)
-          continue;
+          continue
         }
       }
 

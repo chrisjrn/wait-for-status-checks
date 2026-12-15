@@ -37025,7 +37025,7 @@ async function wait(milliseconds) {
 
 
 async function poll(config) {
-    const { client, owner, repo, ref, intervalSeconds, timeoutSeconds, ignoreChecks, matchPattern, ignorePattern } = config;
+    const { client, owner, repo, ref, intervalSeconds, timeoutSeconds, ignoreChecks, matchPattern, ignorePattern, waitUntilPresentPattern, } = config;
     let elapsedSeconds = 0;
     info('Starting polling GitHub Check runs...');
     info(`timeout: ${timeoutSeconds} seconds`);
@@ -37036,6 +37036,9 @@ async function poll(config) {
     }
     if (ignorePattern) {
         info(`ignore pattern: ${ignorePattern}`);
+    }
+    if (waitUntilPresentPattern) {
+        info(`ignore pattern: ${waitUntilPresentPattern}`);
     }
     while (elapsedSeconds < timeoutSeconds) {
         try {
@@ -37070,6 +37073,14 @@ async function poll(config) {
                 core_debug(`Filtering check runs by match pattern: ${matchPattern}`);
                 const pattern = new RegExp(matchPattern);
                 check_runs = check_runs.filter(run => pattern.test(run.name));
+            }
+            if (waitUntilPresentPattern) {
+                core_debug(`Filtering check runs by wait-until-present pattern: ${waitUntilPresentPattern}`);
+                const pattern = new RegExp(waitUntilPresentPattern);
+                if (!(check_runs.filter(run => pattern.test(run.name)).length)) {
+                    info(`No wait-until-present checks found. Waiting.`);
+                    continue;
+                }
             }
             // filter by ignore pattern
             if (ignorePattern) {
@@ -37160,6 +37171,7 @@ async function run() {
         ignore.push(context.job);
         const matchPattern = getInput('match_pattern') || undefined;
         const ignorePattern = getInput('ignore_pattern') || undefined;
+        const waitUntilPresentPattern = getInput('wait_until_present_pattern') || undefined;
         const delaySeconds = parseInt(getInput('delay') || '0');
         await wait(delaySeconds * 1000);
         await poll({
@@ -37170,6 +37182,7 @@ async function run() {
             ignoreChecks: ignore,
             matchPattern,
             ignorePattern,
+            waitUntilPresentPattern,
             // optional
             intervalSeconds: parseInt(getInput('interval') || '10'),
             timeoutSeconds: parseInt(getInput('timeout') || '3600')
