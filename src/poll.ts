@@ -105,8 +105,14 @@ export async function poll(config: Config): Promise<void> {
         core.debug(
           `Filtering check runs by wait-until-present pattern: ${waitUntilPresentPattern}`
         )
-        core.debug(check_runs.map(run => run.name).toString())
         const pattern = new RegExp(waitUntilPresentPattern)
+
+        for (const run of check_runs) {
+          core.debug(
+            `Candidate run: ${run.name}. Matches? ${pattern.test(run.name)}`
+          )
+        }
+
         if (check_runs.every(run => !pattern.test(run.name))) {
           core.info(`No wait-until-present checks found. Waiting.`)
           continue

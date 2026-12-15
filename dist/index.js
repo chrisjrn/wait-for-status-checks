@@ -37077,8 +37077,10 @@ async function poll(config) {
             }
             if (waitUntilPresentPattern) {
                 core_debug(`Filtering check runs by wait-until-present pattern: ${waitUntilPresentPattern}`);
-                core_debug(check_runs.map(run => run.name).toString());
                 const pattern = new RegExp(waitUntilPresentPattern);
+                for (const run of check_runs) {
+                    core_debug(`Candidate run: ${run.name}. Matches? ${pattern.test(run.name)}`);
+                }
                 if (check_runs.every(run => !pattern.test(run.name))) {
                     info(`No wait-until-present checks found. Waiting.`);
                     continue;
