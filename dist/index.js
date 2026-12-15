@@ -37025,7 +37025,7 @@ async function wait(milliseconds) {
 
 
 async function poll(config) {
-    const { client, owner, repo, ref, intervalSeconds, timeoutSeconds, ignoreChecks, matchPattern, ignorePattern, waitUntilPresentPattern, } = config;
+    const { client, owner, repo, ref, intervalSeconds, timeoutSeconds, ignoreChecks, matchPattern, ignorePattern, waitUntilPresentPattern } = config;
     let elapsedSeconds = 0;
     info('Starting polling GitHub Check runs...');
     info(`timeout: ${timeoutSeconds} seconds`);
@@ -37038,9 +37038,10 @@ async function poll(config) {
         info(`ignore pattern: ${ignorePattern}`);
     }
     if (waitUntilPresentPattern) {
-        info(`ignore pattern: ${waitUntilPresentPattern}`);
+        info(`wait until present pattern: ${waitUntilPresentPattern}`);
     }
     while (elapsedSeconds < timeoutSeconds) {
+        elapsedSeconds += intervalSeconds;
         try {
             // List GitHub Check Runs
             // https://docs.github.com/en/rest/checks/runs?apiVersion=2022-11-28#list-check-runs-for-a-git-reference
@@ -37077,7 +37078,7 @@ async function poll(config) {
             if (waitUntilPresentPattern) {
                 core_debug(`Filtering check runs by wait-until-present pattern: ${waitUntilPresentPattern}`);
                 const pattern = new RegExp(waitUntilPresentPattern);
-                if (!(check_runs.filter(run => pattern.test(run.name)).length)) {
+                if (check_runs.filter(run => pattern.test(run.name)).length == 0) {
                     info(`No wait-until-present checks found. Waiting.`);
                     continue;
                 }
@@ -37125,7 +37126,6 @@ async function poll(config) {
         }
         info(`Retry in ${intervalSeconds}`);
         info('');
-        elapsedSeconds += intervalSeconds;
         await wait(intervalSeconds * 1000);
     }
     setFailed(`elapsed time ${elapsedSeconds} exceeds timeout ${timeoutSeconds}`);

@@ -48,10 +48,12 @@ export async function poll(config: Config): Promise<void> {
     core.info(`ignore pattern: ${ignorePattern}`)
   }
   if (waitUntilPresentPattern) {
-    core.info(`ignore pattern: ${waitUntilPresentPattern}`)
+    core.info(`wait until present pattern: ${waitUntilPresentPattern}`)
   }
 
   while (elapsedSeconds < timeoutSeconds) {
+    elapsedSeconds += intervalSeconds
+
     try {
       // List GitHub Check Runs
       // https://docs.github.com/en/rest/checks/runs?apiVersion=2022-11-28#list-check-runs-for-a-git-reference
@@ -104,7 +106,7 @@ export async function poll(config: Config): Promise<void> {
           `Filtering check runs by wait-until-present pattern: ${waitUntilPresentPattern}`
         )
         const pattern = new RegExp(waitUntilPresentPattern)
-        if (!check_runs.filter(run => pattern.test(run.name)).length) {
+        if (check_runs.filter(run => pattern.test(run.name)).length == 0) {
           core.info(`No wait-until-present checks found. Waiting.`)
           continue
         }
@@ -163,7 +165,6 @@ export async function poll(config: Config): Promise<void> {
 
     core.info(`Retry in ${intervalSeconds}`)
     core.info('')
-    elapsedSeconds += intervalSeconds
     await wait(intervalSeconds * 1000)
   }
 
